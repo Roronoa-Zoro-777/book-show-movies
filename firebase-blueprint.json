@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "A confirmed movie ticket booking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "ID of the user who made the booking" },
+        "movieId": { "type": "string", "description": "TMDB Movie ID" },
+        "movieTitle": { "type": "string", "description": "Title of the movie" },
+        "theaterId": { "type": "string", "description": "ID of the theater" },
+        "theaterName": { "type": "string", "description": "Name of the theater" },
+        "showtime": { "type": "string", "format": "date-time", "description": "Showtime ISO string" },
+        "seats": { "type": "array", "items": { "type": "string" }, "description": "Array of seat IDs (e.g., A1, B2)" },
+        "totalPrice": { "type": "number", "description": "Total price paid" },
+        "status": { "type": "string", "enum": ["confirmed", "cancelled"], "description": "Status of the booking" },
+        "createdAt": { "type": "timestamp", "description": "When the booking was created" }
+      },
+      "required": ["userId", "movieId", "movieTitle", "theaterId", "theaterName", "showtime", "seats", "totalPrice", "status", "createdAt"]
+    },
+    "SeatLock": {
+      "title": "Seat Lock",
+      "description": "A temporary lock on a seat during the booking process.",
+      "type": "object",
+      "properties": {
+        "showtimeId": { "type": "string", "description": "Unique ID for the specific movie showtime" },
+        "seatId": { "type": "string", "description": "ID of the seat (e.g., A1)" },
+        "lockedBy": { "type": "string", "description": "User ID holding the lock" },
+        "lockedAt": { "type": "timestamp", "description": "When the lock was acquired" },
+        "status": { "type": "string", "enum": ["locked", "booked"], "description": "Current status of the seat" }
+      },
+      "required": ["showtimeId", "seatId", "lockedBy", "lockedAt", "status"]
+    }
+  },
+  "firestore": {
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Collection of all confirmed bookings."
+    },
+    "/seat_locks/{lockId}": {
+      "schema": { "$ref": "#/entities/SeatLock" },
+      "description": "Collection of temporary seat locks and final bookings for real-time matrix."
+    }
+  }
+}

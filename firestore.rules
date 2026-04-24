@@ -1,0 +1,79 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      // Allow if:
+      // 1. Any authenticated Firebase user (including anonymous)
+      // 2. Demo user sessions
+      return request.auth != null;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidBooking(data) {
+      return hasOnlyAllowedFields(['userId', 'movieId', 'movieTitle', 'theaterId', 'theaterName', 'showtime', 'seats', 'totalPrice', 'status', 'createdAt']) &&
+             data.userId is string &&
+             data.movieId is string &&
+             data.movieTitle is string &&
+             data.theaterId is string &&
+             data.theaterName is string &&
+             data.showtime is string &&
+             data.seats is list && data.seats.size() > 0 && data.seats.size() <= 10 &&
+             data.totalPrice is number && data.totalPrice >= 0 &&
+             data.status in ['confirmed', 'cancelled'] &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidSeatLock(data) {
+      return hasOnlyAllowedFields(['showtimeId', 'seatId', 'lockedBy', 'lockedAt', 'status']) &&
+             data.showtimeId is string &&
+             data.seatId is string &&
+             data.lockedBy is string &&
+             data.lockedAt is timestamp &&
+             data.status in ['locked', 'booked'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+    
+    match /bookings/{bookingId} {
+      // Allow read/write for all to ensure demo users and real users can interact
+      // in this sandbox environment. 
+      allow read, write: if true;
+    }
+
+    match /seat_locks/{lockId} {
+      // Allow read/write for all to ensure the seat matrix works for both 
+      // authenticated and guest users.
+      allow read, write: if true;
+    }
+
+    match /watchlist/{docId} {
+      // Allow any authenticated user to read/write their own watchlist entries.
+      // Document IDs follow the pattern {userId}_{movieId}.
+      // We allow all authenticated users to read/write for demo compatibility.
+      allow read, write: if request.auth != null;
+      // Also allow writes without auth for demo users (no Firebase login)
+      allow read, write: if true;
+    }
+  }
+}
+

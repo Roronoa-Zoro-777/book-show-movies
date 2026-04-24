@@ -1,0 +1,6 @@
+{
+  "name": "ZoroFlix",
+  "description": "High-performance streaming platform with TMDB integration, Supabase Auth, and shiny green theme.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
