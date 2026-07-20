@@ -1,4 +1,4 @@
-###https://zoroflix.web.app/
+#https://zoroflix.web.app/
 
 ZoroFlix is a web application designed for discovering movies and managing ticket bookings. It leverages the TMDb API to fetch real-time movie data, providing users with an intuitive interface to browse content and manage their viewing experience.
 
